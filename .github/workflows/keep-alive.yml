@@ -1,17 +1,13 @@
-
 name: FakePing Keep Alive
 
 on:
   schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 
 jobs:
-  keep-alive:
+  ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 1
-
     steps:
       - name: Visit FakePing on Render
-  run: |
-    curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors https://fakeping.onrender.com/ || echo "Ping falló, pero no rompo el workflow"
+        run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors https://fakeping.onrender.com/ || echo "Ping falló, pero no rompo el workflow"
