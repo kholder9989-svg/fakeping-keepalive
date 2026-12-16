@@ -2,12 +2,20 @@ name: FakePing Keep Alive
 
 on:
   schedule:
-    - cron: "3,13,23,33,43,53 * * * *"
+    - cron: "2-59/5 * * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - name: Visit FakePing on Render
-        run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors https://fakeping.onrender.com/ || echo "Ping falló, pero no rompo el workflow"
+        shell: bash
+        run: |
+          response="$(curl --fail --silent --show-error --max-time 100 --retry 2 --retry-delay 10 --retry-max-time 180 --retry-all-errors https://fakeping.onrender.com/)"
+          printf '%s\n' "$response"
+          if [[ "$response" != *"Bot activo"* ]]; then
+            echo "::error::Render did not return the expected health response."
+            exit 1
+          fi
